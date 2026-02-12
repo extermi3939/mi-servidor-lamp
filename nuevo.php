@@ -1,27 +1,24 @@
 <?php
 $conexion = new mysqli("localhost", "franccool", "clave123", "administracion");
 
-// Si el usuario presionó el botón de "Guardar"
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $nombre = $_POST['nombre'];
     $web = $_POST['web'];
 
-    $sql = "INSERT INTO clientes (nombre, web) VALUES ('$nombre', '$web')";
+    // --- SEGURIDAD NIVEL PROFESIONAL ---
+    // Preparamos la sentencia con "?" en lugar de las variables directo
+    $stmt = $conexion->prepare("INSERT INTO clientes (nombre, web) VALUES (?, ?)");
     
-    if ($conexion->query($sql) === TRUE) {
-        echo "<p style='color:green;'>¡Cliente guardado con éxito!</p>";
+    // "ss" significa que enviaremos 2 variables de tipo String (texto)
+    $stmt->bind_param("ss", $nombre, $web);
+
+    if ($stmt->execute()) {
+        echo "<p style='color:green;'>¡Cliente guardado con seguridad extrema!</p>";
     } else {
-        echo "Error: " . $conexion->error;
+        echo "Error: " . $stmt->error;
     }
+    
+    $stmt->close();
 }
 ?>
 
-<h1>Agregar Nuevo Cliente</h1>
-<form method="post" action="nuevo.php">
-    Nombre: <input type="text" name="nombre" required><br><br>
-    Web: <input type="text" name="web" required><br><br>
-    <input type="submit" value="Guardar Cliente">
-</form>
-
-<br>
-<a href="clientes.php">Ver lista de clientes</a>
